@@ -19,14 +19,13 @@ An extensible Python automation framework for the [ParaBank demo banking applica
 
 ```text
 pages/                    Page Objects: selectors/actions for each ParaBank screen
-tests/                    UI, API, and AI-helper unit tests
+tests/                    UI and API test scenarios
 test_data/                JSON inputs for data-driven tests
 utils/                    Environment settings, API client, and shared helpers
-ai_assistant/             Optional local Ollama and cloud test-design helpers
 .github/workflows/        Browser/API CI and GitHub Pages deployment
 conftest.py               Shared pytest fixtures and browser setup
 pytest.ini                Test discovery, markers, and Playwright artifacts
-requirements.txt           Python packages for the tests and helpers
+requirements.txt          Python packages required by the test framework
 docs/                     Static project guide published through GitHub Pages
 ```
 
@@ -85,7 +84,6 @@ New-Item -ItemType Directory -Force reports
 | Transaction search | `tests/test_transactions.py` | Searches an account by amount and checks that the results table appears. Stateful setup. |
 | Loan request | `tests/test_loan.py` | Submits a loan request and checks for an Approved or Denied result. Stateful setup. |
 | REST API | `tests/test_api.py` | Checks API login, customer accounts, account detail, and transaction response shape. No browser. |
-| AI helper contracts | `tests/test_ai_assistant.py` | Offline unit tests for redaction, JSON validation, local/cloud request behavior, and CLI output. Does not call an AI model. |
 
 ### How a UI test runs
 
@@ -111,42 +109,6 @@ New-Item -ItemType Directory -Force reports
 
 Recommended code-reading path: `tests/test_login.py` → the `demo_login` fixture in `conftest.py` → `pages/login_page.py`; next follow `tests/test_accounts.py` into the dashboard/account Page Objects, then `tests/test_api.py` into `utils/api_client.py`.
 
-## Optional AI tools: local or cloud
-
-The optional `ai_assistant` package can explain pytest failures, draft test cases, and suggest Playwright locators. It never edits source files, executes generated tests, or changes locators automatically. Normal pytest runs do not require Ollama or an AI account.
-
-**For a computer with limited RAM/CPU, use Ollama Cloud for test-case generation.** This mode does not install a local model and does not require Ollama. It requires an Ollama account, a direct API key, internet access, and an available cloud model. Check the account's usage/pricing and model availability first. The feature description and prompt are sent to Ollama Cloud; don't include secrets or private information. See [Ollama Cloud docs](https://docs.ollama.com/cloud) and [API key docs](https://docs.ollama.com/api/authentication).
-
-In a Windows PowerShell terminal, create an API key in Ollama settings and enter it without echoing it. Set the model name to one listed for direct API use in your account:
-
-```powershell
-$secureKey = Read-Host "Ollama API key" -AsSecureString
-$env:OLLAMA_API_KEY = [System.Net.NetworkCredential]::new("", $secureKey).Password
-$env:OLLAMA_CLOUD_MODEL = "gemma4:31b" # Replace if this model is not available to your account
-.\.venv\Scripts\python.exe -m ai_assistant generate-tests --cloud --feature "A customer can transfer funds between their own accounts"
-```
-
-The key exists only in that terminal's environment and is cleared when the terminal closes. Do not place it in source control, screenshots, or a plain `.env` file. Ollama's direct Cloud API is fixed to `https://ollama.com/api/chat`, uses bearer authentication, and accepts the cloud model name configured above. Ollama Cloud does not currently support JSON-schema structured output; the helper prompts for JSON and validates the returned fields. AI drafts can be wrong and must be reviewed.
-
-The `--cloud` flag is only available for `generate-tests`. Failure explanations and locator/DOM suggestions stay **local-only**. If you uninstall Ollama, cloud test generation and regular tests continue to work, but those two local AI features will not work until you reinstall and run a local model.
-
-For local AI use, install [Ollama for Windows](https://ollama.com/download/windows), then pull a model, for example `ollama pull qwen2.5-coder:3b`. The default local endpoint is `http://127.0.0.1:11434`. Local mode is the default for generation and is required for failure explanations and locator suggestions:
-
-```powershell
-# Draft test cases locally instead of in the cloud
-.\.venv\Scripts\python.exe -m ai_assistant generate-tests --feature "A customer can transfer funds"
-
-# Save a JUnit report, then ask the local model to explain failures
-New-Item -ItemType Directory -Force reports
-.\.venv\Scripts\python.exe -m pytest -m "ui and not stateful" --junitxml=reports/ui-results.xml
-.\.venv\Scripts\python.exe -m ai_assistant explain --junit reports/ui-results.xml
-
-# Suggest locators from local failure text and a saved DOM snapshot
-.\.venv\Scripts\python.exe -m ai_assistant suggest-locator --failure-file reports/locator-error.txt --dom-file reports/dom-snapshot.html
-```
-
-The helpers apply best-effort redaction to credentials, email, phone, SSN, and HTML input values. This is not guaranteed complete; use only data you are allowed to process, keep locator snapshots focused, and inspect saved inputs/outputs.
-
 ## Configuration
 
 Settings are read from environment variables (and an optional local `.env` file):
@@ -163,7 +125,7 @@ State-changing UI tests register unique customers through the website. ParaBank 
 
 ## CI
 
-GitHub Actions runs UI tests against Chromium, Firefox, and WebKit sequentially to avoid overloading the public demo server. API tests run once separately. Reports and failure artifacts are uploaded to each workflow run. CI does not use Ollama, cloud model credentials, or AI-generated tests.
+GitHub Actions runs UI tests against Chromium, Firefox, and WebKit sequentially to avoid overloading the public demo server. API tests run once separately. Reports and failure artifacts are uploaded to each workflow run. CI runs the maintained UI and API test suite without external model services.
 
 ## Project website
 
