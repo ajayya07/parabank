@@ -178,27 +178,10 @@ Copy-Item .env.example .env
           <code>test_transactions.py</code><span>Search account activity by amount</span>
           <code>test_loan.py</code><span>Submit a loan request and read Approved/Denied outcome</span>
           <code>test_api.py</code><span>REST login, accounts, account details, and transactions</span>
-          <code>test_ai_assistant.py</code><span>Offline tests of AI client contracts; no model/network needed</span>
         </div>
         <p class="safety-note"><strong>Known demo limitations.</strong> ParaBank has accepted invalid credentials and reported generated usernames as already taken. These are behaviors of the shared public service, not proof that a browser or Python install is broken.</p>
       </section>
 
-      <section class="section" id="local-ai">
-        <div class="section-heading">
-          <p class="eyebrow">OPTIONAL · LOCAL OR CLOUD</p>
-          <h2>AI help without using local model resources.</h2>
-          <p>Use Ollama Cloud only for test-case generation. It requires an Ollama API key, an available cloud model, and internet access, but no Ollama install or local model download.</p>
-        </div>
-        <div class="command-grid">
-          <div><span>Enter API key securely for this terminal</span><code>$secureKey = Read-Host "API key" -AsSecureString; $env:OLLAMA_API_KEY = [System.Net.NetworkCredential]::new("", $secureKey).Password</code></div>
-          <div><span>Choose an account-enabled cloud model</span><code>$env:OLLAMA_CLOUD_MODEL = "gemma4:31b"</code></div>
-          <div><span>Draft cases through Ollama Cloud</span><code>python -m ai_assistant generate-tests --cloud --feature "Customer transfers funds"</code></div>
-          <div><span>Save a draft locally</span><code>python -m ai_assistant generate-tests --cloud --feature "Customer transfers funds" --output ai-output/ideas.json</code></div>
-          <div><span>Failure explanations (local Ollama only)</span><code>python -m ai_assistant explain --junit reports/ui-results.xml</code></div>
-          <div><span>Locator suggestions (local Ollama only)</span><code>python -m ai_assistant suggest-locator --failure-file reports/error.txt --dom-file reports/dom.html</code></div>
-        </div>
-        <p class="safety-note"><strong>You can uninstall Ollama.</strong> Cloud test generation and regular tests still work without local Ollama. Only local failure/DOM analysis requires it. Cloud generation sends the feature prompt to Ollama; never include credentials or personal data. Usage may be subject to account limits or charges. AI suggestions need human review and are never executed automatically.</p>
-      </section>
 
       <section class="hosting-callout">
         <div>
